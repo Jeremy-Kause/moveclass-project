@@ -11,6 +11,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "placehold.co",
       },
+      // --- TAMBAHAN BARU ---
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
     ],
   },
 };

@@ -1,13 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Search, User, Play, Info } from "lucide-react";
+import { User, Play, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image"; 
 import Link from "next/link"; 
 import Autoplay from "embla-carousel-autoplay"
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import SearchInput from "@/components/SearchInput";
+
 import {
   Carousel,
   CarouselContent,
@@ -25,8 +26,8 @@ const MovieCard = ({ movie }) => {
   return (
     <div className="p-1 h-full"> 
       <Link href={`/movie/${movie.id}`}>
-        <Card className="w-[230px] shrink-0 bg-zinc-900/50 border-zinc-800/50 hover:ring-2 hover:ring-zinc-200 transition-all duration-300 cursor-pointer group rounded-xl overflow-hidden shadow-lg backdrop-blur-sm h-full relative">
-            <div className="relative h-[330px] w-full overflow-hidden">
+        <Card className="w-[180px] md:w-[230px] shrink-0 bg-zinc-900/50 border-zinc-800/50 hover:ring-2 hover:ring-zinc-200 transition-all duration-300 cursor-pointer group rounded-xl overflow-hidden shadow-lg backdrop-blur-sm h-full relative">
+            <div className="relative h-[270px] md:h-[330px] w-full overflow-hidden">
             <Image 
                 src={imageUrl} 
                 alt={movie.title} 
@@ -36,18 +37,17 @@ const MovieCard = ({ movie }) => {
             />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
             </div>
-            
             <CardContent className="p-4 bg-transparent relative z-10">
-            <h3 className="text-zinc-100 text-base font-semibold truncate group-hover:text-white transition-colors">
+            <h3 className="text-zinc-100 text-sm md:text-base font-semibold truncate group-hover:text-white transition-colors">
                 {movie.title}
             </h3>
             <div className="flex justify-between items-center mt-2">
-                <span className="text-zinc-400 text-sm">
+                <span className="text-zinc-400 text-xs md:text-sm">
                     {(movie.release_date || "").split("-")[0]}
                 </span>
                 <div className="flex items-center gap-1 bg-yellow-500/10 px-2 py-0.5 rounded-md">
-                    <span className="text-yellow-500 text-xs">★</span>
-                    <span className="text-yellow-500 text-xs font-bold">
+                    <span className="text-yellow-500 text-[10px] md:text-xs">★</span>
+                    <span className="text-yellow-500 text-[10px] md:text-xs font-bold">
                     {movie.vote_average.toFixed(1)}
                     </span>
                 </div>
@@ -62,7 +62,7 @@ const MovieCard = ({ movie }) => {
 // --- HERO SLIDER ---
 const HeroSlider = ({ movies }) => {
     const plugin = React.useRef(
-      Autoplay({ delay: 5000, stopOnInteraction: true })
+      Autoplay({ delay: 5000, stopOnInteraction: false }) 
     )
   
     if (!movies || movies.length === 0) return null;
@@ -71,14 +71,14 @@ const HeroSlider = ({ movies }) => {
     return (
       <Carousel
         plugins={[plugin.current]}
-        className="w-full h-[80vh] relative group"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.reset}
+        className="w-full h-screen relative group bg-black"
+        onMouseEnter={plugin.current.stop} 
+        onMouseLeave={plugin.current.reset} 
       >
         <CarouselContent>
           {heroMovies.map((movie) => (
-            <CarouselItem key={movie.id} className="relative h-[80vh] w-full">
-               <div className="absolute inset-0">
+            <CarouselItem key={movie.id} className="relative h-screen w-full">
+                <div className="absolute inset-0">
                   <Image 
                       src={`${process.env.NEXT_PUBLIC_TMDB_IMAGE_URL}/original${movie.backdrop_path}`}
                       alt={movie.title}
@@ -86,49 +86,60 @@ const HeroSlider = ({ movies }) => {
                       className="object-cover"
                       priority
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/50 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent h-32" />
               </div>
               
-              <div className="relative z-20 px-6 md:px-12 max-w-4xl mt-20 h-full flex flex-col justify-center pb-20">
-                  <h1 className="text-4xl md:text-7xl font-extrabold mb-4 drop-shadow-2xl leading-tight text-white animate-in fade-in slide-in-from-bottom-4 duration-1000">
-                      {movie.title}
-                  </h1>
-                  <p className="text-sm md:text-lg text-zinc-300 mb-8 drop-shadow-md line-clamp-3 md:line-clamp-2 max-w-2xl animate-in fade-in slide-in-from-bottom-5 duration-1000 delay-200">
-                      {movie.overview}
-                  </p>
-                  <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-300">
-                        <Link href={`/movie/${movie.id}`}>
-                            <Button size="lg" className="bg-zinc-100 text-zinc-950 hover:bg-white font-bold text-lg px-8 py-6 rounded-full transition-all hover:scale-105 shadow-lg shadow-white/10">
-                                <Play className="h-5 w-5 mr-2 fill-zinc-950" /> Putar Film
-                            </Button>
-                        </Link>
-                      <Button size="lg" variant="outline" className="bg-zinc-900/40 text-white border-zinc-700 hover:bg-zinc-800 hover:border-zinc-500 backdrop-blur-md font-bold text-lg px-8 py-6 rounded-full transition-all hover:scale-105">
-                          <Info className="h-5 w-5 mr-2" /> Detail
-                      </Button>
+              <div className="relative z-20 container mx-auto px-6 h-full flex flex-col justify-center pt-20">
+                  <div className="max-w-3xl">
+                    <h1 className="text-4xl md:text-7xl lg:text-8xl font-black mb-6 drop-shadow-2xl leading-[0.9] text-white tracking-tighter animate-in fade-in slide-in-from-bottom-8 duration-1000">
+                        {movie.title}
+                    </h1>
+                    
+                    <div className="flex items-center gap-4 text-white/90 mb-6 text-sm md:text-base font-medium">
+                         <span className="bg-green-600/90 text-white px-2 py-0.5 rounded text-xs font-bold">98% Match</span>
+                         <span>{(movie.release_date || "").split("-")[0]}</span>
+                         <span className="border border-white/40 px-2 rounded text-xs">HD</span>
+                    </div>
+
+                    <p className="text-sm md:text-xl text-zinc-200 mb-10 drop-shadow-md line-clamp-3 md:line-clamp-3 max-w-2xl font-light leading-relaxed animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-200">
+                        {movie.overview}
+                    </p>
+                    
+                    <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
+                            <Link href={`/movie/${movie.id}`}>
+                                <Button size="lg" className="h-12 md:h-14 px-8 text-lg bg-white text-black hover:bg-white/90 font-bold rounded-md transition-all hover:scale-105 shadow-xl">
+                                    <Play className="h-6 w-6 mr-3 fill-black" /> Putar
+                                </Button>
+                            </Link>
+                        <Button size="lg" variant="secondary" className="h-12 md:h-14 px-8 text-lg bg-zinc-600/70 text-white hover:bg-zinc-600/90 border-none font-bold rounded-md backdrop-blur-md transition-all hover:scale-105">
+                            <Info className="h-6 w-6 mr-3" /> Info Selengkapnya
+                        </Button>
+                    </div>
                   </div>
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="left-4 opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 border-none text-white h-12 w-12" />
-        <CarouselNext className="right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 border-none text-white h-12 w-12" />
+
+        <CarouselPrevious className="absolute left-4 md:left-8 h-16 w-16 bg-white/10 hover:bg-white/30 border-none text-white opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-md" />
+        <CarouselNext className="absolute right-4 md:right-8 h-16 w-16 bg-white/10 hover:bg-white/30 border-none text-white opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-md" />
+
       </Carousel>
     )
   }
   
-// --- SECTION ROW ---
 const SectionRow = ({ title, movies }) => {
     if (!movies || movies.length === 0) return null;
   
     return (
-      <div className="mb-8 pl-6 md:pl-12 pr-6 relative group/section">
-        <h2 className="text-white text-xl md:text-2xl font-bold mb-4 flex items-center gap-3">
-          <div className="w-1 h-6 bg-zinc-600 rounded-full"></div> 
-          {title}
+      <div className="mb-12 pl-6 md:pl-12 pr-6 relative group/section">
+        <h2 className="text-zinc-200 text-lg md:text-2xl font-bold mb-4 flex items-center gap-3 hover:text-white transition-colors cursor-pointer">
+          {title} <span className="text-xs text-blue-500 hidden group-hover/section:inline-block transition-all duration-300 translate-x-[-10px] group-hover/section:translate-x-0">Lihat Semua &gt;</span>
         </h2>
         <Carousel
-          opts={{ align: "start", loop: true, slidesToScroll: 4 }}
+          opts={{ align: "start", loop: true, slidesToScroll: 2 }}
           className="w-full"
         >
           <CarouselContent className="-ml-4"> 
@@ -138,53 +149,85 @@ const SectionRow = ({ title, movies }) => {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="absolute left-2 top-[55%] -translate-y-1/2 z-50 h-12 w-12 bg-black/60 border-zinc-700 text-white hover:bg-zinc-800 hover:text-white opacity-0 group-hover/section:opacity-100 transition-opacity disabled:opacity-0" />
-          <CarouselNext className="absolute right-2 top-[55%] -translate-y-1/2 z-50 h-12 w-12 bg-black/60 border-zinc-700 text-white hover:bg-zinc-800 hover:text-white opacity-0 group-hover/section:opacity-100 transition-opacity disabled:opacity-0" />
+          
+          <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-black/60 border border-white/20 text-white hover:bg-white hover:text-black hover:border-white transition-all z-50 opacity-0 group-hover/section:opacity-100 hover:scale-110" />
+          <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-black/60 border border-white/20 text-white hover:bg-white hover:text-black hover:border-white transition-all z-50 opacity-0 group-hover/section:opacity-100 hover:scale-110" />
+
         </Carousel>
       </div>
     );
   };
 
-// --- VIEW UTAMA ---
 export default function HomeView({ popular, topRated, upcoming, nowPlaying }) {
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-zinc-700 selection:text-white">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-red-600 selection:text-white">
       
-      {/* NAVBAR STICKY DENGAN LOGO GAYA LAMA */}
-      <nav className="sticky top-0 w-full z-50 flex items-center justify-between px-6 py-4 bg-zinc-950 border-b border-zinc-800 shadow-xl">
-        
-        {/* LOGO: MOV (Abu) + CLASS (Putih) */}
-        <Link href="/">
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tighter cursor-pointer">
+      {/* NAVBAR FIXED */}
+      <nav 
+        className={`fixed top-0 w-full z-50 flex items-center justify-between px-6 md:px-12 py-4 transition-all duration-500 ${
+            isScrolled 
+                ? "bg-zinc-950/90 backdrop-blur-md shadow-lg py-3" 
+                : "bg-transparent bg-gradient-to-b from-black/80 to-transparent py-5"
+        }`}
+      >
+        <Link href="/"> 
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tighter cursor-pointer drop-shadow-md">
                 <span className="text-zinc-400">MOV</span><span className="text-white">CLASS</span>
             </h1>
         </Link>
+        <div className="flex items-center gap-6">
+          
+          {/* SEARCH */}
+          <SearchInput />
 
-        <div className="flex items-center gap-4">
-          <div className="relative hidden md:block">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
-            <Input 
-              placeholder="Cari film..." 
-              className="pl-10 bg-zinc-900 border-zinc-800 text-zinc-200 w-[250px] h-9 rounded-full focus-visible:ring-zinc-500 placeholder:text-zinc-500" 
-            />
-          </div>
-          <Button size="icon" variant="ghost" className="text-zinc-300 hover:bg-zinc-800 hover:text-white rounded-full">
-            <User className="h-6 w-6" />
-          </Button>
+          {/* LINK DAFTAR SAYA */}
+          <Link 
+            href="/mylist" 
+            className="hidden md:block text-sm font-bold text-zinc-300 hover:text-white transition-colors"
+          >
+            Daftar Saya
+          </Link>
+
+          {/* 
+             ----------------------------------------
+             DISINI BAGIAN YANG SAYA UBAH / TAMBAH 
+             ----------------------------------------
+             Saya membungkus tombol Button User dengan Link ke /profile
+          */}
+          <Link href="/profile">
+            <Button size="icon" variant="ghost" className="text-zinc-200 hover:bg-white/20 hover:text-white rounded-full transition-colors">
+                <User className="h-6 w-6" />
+            </Button>
+          </Link>
+
         </div>
       </nav>
 
       {/* HERO SECTION */}
       <HeroSlider movies={popular} />
 
-      {/* CONTENT ROWS */}
-      <div className="relative z-20 -mt-20 pb-20 space-y-8 bg-gradient-to-t from-zinc-950 to-transparent pt-20">
+      {/* LIST FILM */}
+      <div className="relative z-20 -mt-32 pb-20 space-y-4">
         <SectionRow title="Sedang Trending" movies={popular} />
         <SectionRow title="Paling Top Rating" movies={topRated} />
         <SectionRow title="Segera Tayang" movies={upcoming} />
         <SectionRow title="Bioskop Sekarang" movies={nowPlaying} />
       </div>
-
     </div>
   );
 }
